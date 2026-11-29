@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>New London Civic Action: Meetings &amp; Public Comment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0f1a22;
+    --panel: #16252f;
+    --panel-2: #1f3341;
+    --line: rgba(255,255,255,0.14);
+    --text: #f1f5f9;
+    --muted: #b4c2cc;
+    --amber: #ffb938;
+    --amber-hover: #ffc759;
+    --ink: #091117;
+    --harbor: #8ee0ff;
+    --rose: #ffb4b4;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+  a { color: var(--harbor); }
+  :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+
+  header.site { border-bottom: 1px solid var(--line); padding: 28px 0 24px; }
+  header.site h1 {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 800; font-size: clamp(1.9rem, 5vw, 2.6rem);
+    line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.01em;
+  }
+  header.site p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+
+  section { padding: 32px 0 8px; }
+  h2 {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-weight: 700; font-size: 1.6rem; margin: 0 0 6px; line-height: 1.2;
+  }
+  .lede { margin: 0 0 18px; color: var(--muted); }
+
+  /* Meeting list */
+  .meeting {
+    display: flex; gap: 18px; align-items: flex-start;
+    padding: 18px 0; border-top: 1px solid var(--line);
+  }
+  .meeting:first-child { border-top: 0; }
+  .datebox {
+    flex: 0 0 72px; text-align: center; background: var(--panel-2);
+    border-radius: 12px; padding: 8px 4px 6px;
+  }
+  .datebox .mon { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .datebox .day { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.9rem; font-weight: 800; line-height: 1.1; color: var(--amber); }
+  .meeting.cancelled .datebox .day { color: var(--muted); text-decoration: line-through; }
+  .meeting-main { flex: 1; min-width: 0; }
+  .meeting h3 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+  .meeting .sub { color: var(--muted); font-size: 0.95rem; margin: 2px 0 10px; }
+  .tag {
+    display: inline-block; font-size: 0.8rem; font-weight: 700; padding: 1px 9px;
+    border-radius: 999px; margin-left: 6px; vertical-align: 2px;
+  }
+  .tag.cancelled { background: rgba(255,120,120,0.18); color: var(--rose); }
+  .tag.hearing { background: rgba(120,230,170,0.16); color: #a6f0c6; }
+  .tag.special { background: rgba(255,185,56,0.18); color: var(--amber); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 46px; padding: 10px 18px; border-radius: 12px;
+    font: inherit; font-weight: 700; font-size: 1rem; text-decoration: none;
+    cursor: pointer; border: 2px solid transparent;
+  }
+  .btn.primary { background: var(--amber); color: var(--ink); }
+  .btn.primary:hover { background: var(--amber-hover); }
+  .btn.secondary { background: transparent; color: var(--text); border-color: rgba(255,255,255,0.35); }
+  .btn.secondary:hover { border-color: var(--harbor); color: var(--harbor); }
+
+  .empty {
+    border: 1px dashed rgba(255,255,255,0.3); border-radius: 12px;
+    padding: 16px 18px; color: var(--muted);
+  }
+
+  /* Email form */
+  .form-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .field { margin-bottom: 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .hint { font-weight: 400; color: var(--muted); font-size: 0.92rem; }
+  select, input[type=text], textarea {
+    width: 100%; font: inherit; color: var(--text);
+    background: var(--bg); border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 10px; padding: 11px 12px;
+  }
+  textarea { min-height: 150px; resize: vertical; }
+  select:focus, input:focus, textarea:focus { border-color: var(--amber); outline: 2px solid var(--amber); outline-offset: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .two { grid-template-columns: 1fr; } .meeting { gap: 14px; } .datebox { flex-basis: 62px; } }
+  .sendto { color: var(--muted); font-size: 0.95rem; margin: 0 0 16px; }
+  .sendto strong { color: var(--text); }
+  .msg { min-height: 1.5em; margin: 12px 0 0; font-weight: 600; }
+  .msg.ok { color: #a6f0c6; }
+  .msg.err { color: var(--rose); }
+
+  /* Past meetings */
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 18px; }
+  summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; padding: 6px 0; }
+  details .meeting { padding: 14px 0; }
+
+  footer { margin-top: 48px; border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 0.95rem; }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <h1>New London Civic Action</h1>
+    <p>See what the city is meeting about, read the agenda, and tell the board what you think.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section aria-labelledby="upcoming-h">
+    <h2 id="upcoming-h">Upcoming meetings</h2>
+    <p class="lede">Tap <strong>Read agenda</strong> to open the official PDF.</p>
+    <div id="upcoming-list"></div>
+  </section>
+
+  <section id="comment" aria-labelledby="comment-h">
+    <h2 id="comment-h">Send a comment by email</h2>
+    <p class="lede">Fill in three boxes. Your email app opens with the message ready to send.</p>
+
+    <div class="form-panel">
+      <div class="field">
+        <label for="meeting-select">Which meeting is this about?</label>
+        <select id="meeting-select"></select>
+      </div>
+      <p class="sendto">This goes to: <strong id="sendto-email"></strong></p>
+
+      <div class="two">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" type="text" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="street">Your street <span class="hint">(optional)</span></label>
+          <input id="street" type="text" autocomplete="address-line1" placeholder="e.g. Bank St" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="message">Your message</label>
+        <textarea id="message" placeholder="Say which agenda item you are writing about and what you would like the board to do. A few sentences is plenty."></textarea>
+      </div>
+
+      <div class="actions">
+        <button id="send-btn" type="button" class="btn primary">Open email</button>
+        <button id="copy-btn" type="button" class="btn secondary">Copy the text instead</button>
+      </div>
+      <p id="form-msg" class="msg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="past-h">
+    <details>
+      <summary id="past-h">Past meetings</summary>
+      <div id="past-list"></div>
+    </details>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Agendas come from
+    <a href="https://newlondonct.gov/agendas-minutes" target="_blank" rel="noopener noreferrer">newlondonct.gov/agendas-minutes</a>.
+    If a meeting is missing, it is probably not posted yet. Agendas usually appear a few days before.
+  </div>
+</footer>
+
+<script>
+  // ---------------------------------------------------------------
+  // MEETING DATA: to add a new meeting, paste its PDF link into the
+  // right list below (keep the quotes and the comma). The date is
+  // read from the file name, like 12-03-26_pzc_agenda.pdf
+  // ---------------------------------------------------------------
+  const AGENDAS = 
+{
+      "City Council": [
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-05-2026_City_Council_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-20-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-20-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-20-2026_Special_City_Council_Meeting_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-02-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-02-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-02-2026_City_Council_Agenda.3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-17-2026__City_Council_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-02-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-02-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-02-2026_City_Council_Agenda.3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-16-2026_City_Council_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-01-2026_Special_City_Council_Meeting_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-06-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-06-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-20-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-20-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-27-2026_Special_City_Council_Meeting_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-04-2026_City_Council_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-06-2026_Notice_of_Public_Hrg._-_FY_2026-2027_Budget.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.4.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.5.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_Notice_of_Public_Hearing_-_2026_NAAP.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-27-2026_Special_City_Council_Meeting_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-01-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-01-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.4.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.5.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-06-2026_City_Council_Meeting_Agenda_%28Part_1_of_2%29.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-06-2026_City_Council_Meeting_Agenda_%28Part_2_of_2%29.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-06-2026_City_Council_Minutes.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-20-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-20-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-03-2026_City_Council_Agenda1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-03-2026_City_Council_Agenda2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-03-2026_City_Council_Agenda3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-17-2026_City_Council_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-08-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-08-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-08-2026_City_Council_Agenda.3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-21-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-21-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-21-2026_City_Council_Agenda.3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/10-05-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/10-05-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/10-19-2026_City_Council_Agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-02-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-02-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.1.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.2.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.3.pdf",
+        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.4.pdf"
+      ],
+      "Planning & Zoning Commission": [
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/01-15-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/02-05-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/02-19-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/PZC_cancelled_03-05-26.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/03-19-2026_Agd.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/04-02-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/04-16-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/05-07-26_pzc_agenda-Modified.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/05-21-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/06-04-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/06-18-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/07-16-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/08-20-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/09-03-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/10-01-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/10-15-26_pzc_meeting_cancelled.pdf.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/11-05-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/11-19-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/12-03-26_pzc_agenda.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/PZC_cancelled_08-06-26.pdf",
+        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/PZC_cancelled_09-17-26.pdf"
+      ]
+    };
+
+  // Who receives comments for each board
+  const BOARDS = {
+    "City Council": { short: "City Council", email: "cityclerk@newlondonct.gov" },
+    "Planning & Zoning Commission": { short: "Planning & Zoning", email: "pz@newlondonct.gov" }
+  };
+
+  // ---------- Read the file names ----------
+  function parseDate(filename) {
+    const m = filename.match(/(\d{2})-(\d{2})-(\d{2,4})/);
+    if (!m) return null;
+    let y = parseInt(m[3], 10);
+    if (y < 100) y += 2000;
+    const d = new Date(y, parseInt(m[1], 10) - 1, parseInt(m[2], 10), 12);
+    return isNaN(d) ? null : d;
+  }
+
+  function describeFile(url) {
+    let name = url.split("/").pop() || "";
+    try { name = decodeURIComponent(name); } catch (e) {}
+    const l = name.toLowerCase();
+    let kind = "agenda";
+    if (l.includes("cancel")) kind = "cancelled";
+    else if (l.includes("minutes")) kind = "minutes";
+    else if (l.includes("hearing") || l.includes("hrg")) kind = "hearing";
+    return {
+      url, name, kind,
+      special: l.includes("special"),
+      modified: l.includes("modified")
+    };
+  }
+
+  function buildMeetings() {
+    const map = new Map();
+    for (const [board, urls] of Object.entries(AGENDAS)) {
+      for (const url of urls) {
+        const f = describeFile(url);
+        const date = parseDate(f.name);
+        if (!date) continue;
+        const key = board + "|" + date.toDateString() + "|" + (f.special ? "s" : "r");
+        if (!map.has(key)) {
+          map.set(key, { board, date, special: f.special, files: [] });
+        }
+        const g = map.get(key);
+        if (!g.files.some((x) => x.url === url)) g.files.push(f);
+      }
+    }
+    const meetings = [...map.values()];
+    for (const m of meetings) {
+      m.files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+      const agendas = m.files.filter((f) => f.kind === "agenda");
+      let n = 0;
+      for (const f of m.files) {
+        if (f.kind === "agenda") {
+          n++;
+          f.label = agendas.length > 1 ? "Agenda, part " + n
+                  : f.modified ? "Agenda (revised)" : "Agenda";
+        } else if (f.kind === "cancelled") f.label = "Cancellation notice";
+        else if (f.kind === "minutes") f.label = "Minutes";
+        else f.label = "Public hearing notice";
+      }
+      m.cancelled = m.files.some((f) => f.kind === "cancelled");
+      m.hearing = m.files.some((f) => f.kind === "hearing");
+      m.onlyHearing = m.files.every((f) => f.kind === "hearing");
+    }
+    return meetings;
+  }
+
+  // ---------- Show the list ----------
+  const fmtLong = (d) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  const fmtShort = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  function meetingHtml(m, id, showCommentBtn) {
+    const title = BOARDS[m.board]?.short || m.board;
+    const tags = [];
+    if (m.cancelled) tags.push('<span class="tag cancelled">Cancelled</span>');
+    if (m.special) tags.push('<span class="tag special">Special meeting</span>');
+    if (m.hearing) tags.push('<span class="tag hearing">Public hearing</span>');
+
+    const links = m.files.map((f) => {
+      const cls = f.kind === "agenda" && !m.cancelled ? "primary" : "secondary";
+      const text = f.kind === "agenda" && !m.cancelled ? "Read " + f.label.toLowerCase() : f.label;
+      const aria = text + " (PDF, opens in a new tab) for " + title + ", " + fmtShort(m.date);
+      return '<a class="btn ' + cls + '" href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(aria) + '">' + esc(text) + '</a>';
+    }).join("");
+
+    const commentBtn = showCommentBtn && !m.cancelled
+      ? '<button type="button" class="btn secondary" data-comment="' + esc(id) + '">Write a comment</button>' : "";
+
+    return '<article class="meeting' + (m.cancelled ? " cancelled" : "") + '">' +
+      '<div class="datebox" aria-hidden="true"><div class="mon">' + m.date.toLocaleDateString("en-US", { month: "short" }) + '</div>' +
+      '<div class="day">' + m.date.getDate() + '</div></div>' +
+      '<div class="meeting-main"><h3>' + esc(title) + tags.join("") + '</h3>' +
+      '<p class="sub">' + fmtLong(m.date) + '</p>' +
+      '<div class="actions">' + links + commentBtn + '</div></div></article>';
+  }
+
+  const meetings = buildMeetings();
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  meetings.forEach((m, i) => { m.id = "m" + i; });
+
+  const upcoming = meetings.filter((m) => m.date >= today).sort((a, b) => a.date - b.date);
+  const past = meetings.filter((m) => m.date < today).sort((a, b) => b.date - a.date);
+
+  document.getElementById("upcoming-list").innerHTML = upcoming.length
+    ? upcoming.map((m) => meetingHtml(m, m.id, true)).join("")
+    : '<div class="empty">No upcoming meetings are posted yet. Check back in a few days, or look at past meetings below.</div>';
+
+  document.getElementById("past-list").innerHTML = past.map((m) => meetingHtml(m, m.id, false)).join("");
+
+  // ---------- Email form ----------
+  const select = document.getElementById("meeting-select");
+  const options = [];
+  upcoming.filter((m) => !m.cancelled).forEach((m) => {
+    options.push({ value: m.id, board: m.board, when: fmtShort(m.date), label: (BOARDS[m.board]?.short || m.board) + ", " + fmtShort(m.date) });
+  });
+  Object.keys(BOARDS).forEach((b) => {
+    options.push({ value: "general:" + b, board: b, when: "", label: BOARDS[b].short + ": general comment (any meeting)" });
+  });
+  select.innerHTML = options.map((o) => '<option value="' + esc(o.value) + '">' + esc(o.label) + "</option>").join("");
+
+  const current = () => options.find((o) => o.value === select.value) || options[0];
+
+  function showRecipient() {
+    document.getElementById("sendto-email").textContent = BOARDS[current().board]?.email || "";
+  }
+  select.addEventListener("change", showRecipient);
+  showRecipient();
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-comment]");
+    if (!btn) return;
+    select.value = btn.dataset.comment;
+    showRecipient();
+    document.getElementById("comment").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => document.getElementById("name").focus({ preventScroll: true }), 400);
+  });
+
+  function buildEmail() {
+    const o = current();
+    const boardName = o.board;
+    const name = document.getElementById("name").value.trim();
+    const street = document.getElementById("street").value.trim();
+    const message = document.getElementById("message").value.trim();
+    const meetingPart = o.when ? " for the " + o.when + " meeting" : "";
+    const subject = "Public comment" + meetingPart + " - " + (BOARDS[boardName]?.short || boardName);
+    const signoff = name + (street ? "\n" + street + ", New London, CT" : "\nNew London, CT");
+    const body =
+      "Dear Members of the " + boardName + ",\n\n" +
+      message + "\n\n" +
+      "Please enter this comment into the public record" + meetingPart + ".\n\n" +
+      "Sincerely,\n" + signoff;
+    return { to: BOARDS[boardName].email, subject, body, name, message };
+  }
+
+  function say(text, ok) {
+    const el = document.getElementById("form-msg");
+    el.textContent = text;
+    el.className = "msg " + (ok ? "ok" : "err");
+  }
+
+  function checked() {
+    const mail = buildEmail();
+    if (!mail.name) { say("Please add your name.", false); document.getElementById("name").focus(); return null; }
+    if (!mail.message) { say("Please write your message.", false); document.getElementById("message").focus(); return null; }
+    return mail;
+  }
+
+  document.getElementById("send-btn").addEventListener("click", () => {
+    const mail = checked();
+    if (!mail) return;
+    window.location.href = "mailto:" + mail.to + "?subject=" + encodeURIComponent(mail.subject) + "&body=" + encodeURIComponent(mail.body);
+    say("Your email app should open now. If nothing happened, use \"Copy the text instead\".", true);
+  });
+
+  document.getElementById("copy-btn").addEventListener("click", async () => {
+    const mail = checked();
+    if (!mail) return;
+    const text = "To: " + mail.to + "\nSubject: " + mail.subject + "\n\n" + mail.body;
+    let done = false;
+    try { await navigator.clipboard.writeText(text); done = true; } catch (e) {}
+    if (!done) {
+      const t = document.createElement("textarea");
+      t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { done = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(t);
+    }
+    say(done ? "Copied. Paste it into a new email." : "Could not copy. Please select the text in the message box and copy it yourself.", done);
+  });
+</script>
+</body>
+</html>
