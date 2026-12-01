@@ -118,6 +118,7 @@
   details .meeting { padding: 14px 0; }
 
   footer { margin-top: 48px; border-top: 1px solid var(--line); padding: 22px 0 40px; color: var(--muted); font-size: 0.95rem; }
+  footer p { margin: 0 0 8px; }
 
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -185,106 +186,33 @@
 
 <footer>
   <div class="wrap">
-    Agendas come from
-    <a href="https://newlondonct.gov/agendas-minutes" target="_blank" rel="noopener noreferrer">newlondonct.gov/agendas-minutes</a>.
-    If a meeting is missing, it is probably not posted yet. Agendas usually appear a few days before.
+    <p>
+      Agendas come from
+      <a href="https://newlondonct.gov/agendas-minutes" target="_blank" rel="noopener noreferrer">newlondonct.gov/agendas-minutes</a>.
+      If a meeting is missing, it is probably not posted yet. Agendas usually appear a few days before.
+    </p>
+    <p id="updated"></p>
   </div>
 </footer>
 
+<!-- The "database": data/agendas.js sets window.AGENDAS and window.AGENDAS_UPDATED.
+     A GitHub Action refreshes that file automatically (see README.md). -->
+<script src="data/agendas.js"></script>
 <script>
-  // ---------------------------------------------------------------
-  // MEETING DATA: to add a new meeting, paste its PDF link into the
-  // right list below (keep the quotes and the comma). The date is
-  // read from the file name, like 12-03-26_pzc_agenda.pdf
-  // ---------------------------------------------------------------
-  const AGENDAS = 
-{
-      "City Council": [
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-05-2026_City_Council_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-20-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-20-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/01-20-2026_Special_City_Council_Meeting_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-02-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-02-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-02-2026_City_Council_Agenda.3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/02-17-2026__City_Council_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-02-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-02-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-02-2026_City_Council_Agenda.3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/03-16-2026_City_Council_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-01-2026_Special_City_Council_Meeting_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-06-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-06-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-20-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-20-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/04-27-2026_Special_City_Council_Meeting_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-04-2026_City_Council_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-06-2026_Notice_of_Public_Hrg._-_FY_2026-2027_Budget.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.4.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_City_Council_Agenda.5.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-18-2026_Notice_of_Public_Hearing_-_2026_NAAP.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/05-27-2026_Special_City_Council_Meeting_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-01-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-01-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.4.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/06-15-2026_City_Council_Agenda.5.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-06-2026_City_Council_Meeting_Agenda_%28Part_1_of_2%29.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-06-2026_City_Council_Meeting_Agenda_%28Part_2_of_2%29.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-06-2026_City_Council_Minutes.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-20-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/07-20-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-03-2026_City_Council_Agenda1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-03-2026_City_Council_Agenda2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-03-2026_City_Council_Agenda3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/08-17-2026_City_Council_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-08-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-08-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-08-2026_City_Council_Agenda.3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-21-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-21-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/09-21-2026_City_Council_Agenda.3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/10-05-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/10-05-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/10-19-2026_City_Council_Agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-02-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-02-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.1.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.2.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.3.pdf",
-        "https://newlondonct.gov/filestorage/4159/4161/4173/44643/11-16-2026_City_Council_Agenda.4.pdf"
-      ],
-      "Planning & Zoning Commission": [
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/01-15-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/02-05-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/02-19-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/PZC_cancelled_03-05-26.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/03-19-2026_Agd.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/04-02-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/04-16-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/05-07-26_pzc_agenda-Modified.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/05-21-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/06-04-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/06-18-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/07-16-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/08-20-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/09-03-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/10-01-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/10-15-26_pzc_meeting_cancelled.pdf.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/11-05-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/11-19-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/12-03-26_pzc_agenda.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/PZC_cancelled_08-06-26.pdf",
-        "https://newlondonct.gov/filestorage/4159/4544/4578/44246/PZC_cancelled_09-17-26.pdf"
-      ]
-    };
+  const AGENDAS = window.AGENDAS || {};
+
+  // Show when the list was last refreshed
+  (function () {
+    const el = document.getElementById("updated");
+    const t = window.AGENDAS_UPDATED && new Date(window.AGENDAS_UPDATED);
+    if (t && !isNaN(t)) {
+      el.textContent = "Meeting list last updated: " +
+        t.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) + ".";
+    }
+  })();
 
   // Who receives comments for each board
+  // (The board names must match the keys in data/agendas.js)
   const BOARDS = {
     "City Council": { short: "City Council", email: "cityclerk@newlondonct.gov" },
     "Planning & Zoning Commission": { short: "Planning & Zoning", email: "pz@newlondonct.gov" }
