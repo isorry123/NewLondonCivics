@@ -27,9 +27,11 @@ jobs:
 
       - name: Look for new meetings
         run: node scripts/update-agendas.mjs
+        continue-on-error: true
+        id: scrape
 
-      - name: Save debug files if the scrape found nothing
-        if: failure()
+      - name: Save debug files
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: debug
@@ -37,7 +39,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Commit changes
-        if: success()
+        if: always()
         run: |
           if [ -n "$(git status --porcelain data/agendas.js)" ]; then
             git config user.name  "agenda-bot"
@@ -48,3 +50,7 @@ jobs:
           else
             echo "No changes."
           fi
+
+      - name: Mark run as failed if the scrape had problems
+        if: steps.scrape.outcome == 'failure'
+        run: exit 1
