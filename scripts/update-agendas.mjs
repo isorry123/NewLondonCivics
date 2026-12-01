@@ -140,7 +140,10 @@ async function scrapeBoard(page, board, label) {
 
 // ---------- main ----------
 const db = readDb();
-const browser = await chromium.launch();
+// Use the Google Chrome that GitHub's runners already have (no download needed).
+// On your own computer without Chrome, run: npx playwright install chromium
+// and change channel: "chrome" to nothing.
+const browser = await chromium.launch({ channel: "chrome" });
 let added = 0;
 let failed = false;
 
