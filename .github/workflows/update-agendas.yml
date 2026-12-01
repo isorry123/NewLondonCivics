@@ -23,7 +23,6 @@ jobs:
           node-version: 22
 
       - run: npm install --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
 
       - name: Look for new meetings
         run: node scripts/update-agendas.mjs
